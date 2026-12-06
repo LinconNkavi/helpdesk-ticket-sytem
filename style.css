@@ -724,6 +724,10 @@ textarea { resize: vertical; }
 .modal {
   position: fixed; inset: 0; z-index: 60;
   display: grid; place-items: center;
+  /* FIX: one column that can never be wider than the screen.
+     Without this, long text (like the ticket title) stretched the pop-up
+     past the right edge on phones and hid the Save button. */
+  grid-template-columns: minmax(0, 1fr);
   padding: 20px;
   background: rgba(15, 23, 42, 0.5);
   opacity: 0; pointer-events: none;
@@ -733,7 +737,11 @@ textarea { resize: vertical; }
 
 .modal-box {
   width: min(640px, 100%);
+  max-width: 100%;
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px); /* dvh = the real visible height on phones (without the browser bars) */
+  min-height: 0;
+  overflow: hidden;
   background: #fff; border-radius: 18px;
   box-shadow: var(--shadow-lg);
   display: flex; flex-direction: column;
@@ -748,8 +756,8 @@ textarea { resize: vertical; }
 .modal-head p  { color: var(--muted); font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .modal-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
 
-.modal-body { padding: 22px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-.modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); background: #f8fafc; border-radius: 0 0 18px 18px; }
+.modal-body { padding: 22px 24px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.modal-foot { flex-shrink: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); background: #f8fafc; border-radius: 0 0 18px 18px; }
 
 .step-label { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; color: #334155; margin-top: 8px; }
 .step-label span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 0.72rem; }
@@ -859,5 +867,12 @@ textarea { resize: vertical; }
   .sla-table div { grid-template-columns: 90px 1fr; }
   .sla-table div span:last-child { grid-column: 1 / -1; }
   .drawer-body, .modal-body { padding: 18px; }
-  .toasts { left: 16px; right: 16px; bottom: 16px; }
+  /* pop-ups on phones: small margin, buttons full width and easy to tap */
+  .modal { padding: 10px; }
+  .modal-box { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); border-radius: 16px; }
+  .modal-head { padding: 16px 18px 14px; }
+  .modal-foot { padding: 12px 18px; }
+  .modal-foot .btn { flex: 1 1 auto; justify-content: center; }
+  /* on phones, notifications show at the top so they never cover pop-up buttons */
+  .toasts { left: 12px; right: 12px; top: 12px; bottom: auto; }
 }
