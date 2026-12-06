@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpDesk AI | Enterprise IT Service Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><i data-icon="lifebuoy" data-size="22"></i></div>
+      <div>
+        <h1>HelpDesk AI</h1>
+        <span class="brand-sub">Enterprise IT Service Desk</span>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <!-- IT staff menu -->
+      <p class="nav-label" data-role="it">IT Department</p>
+      <button class="nav-link" data-role="it" data-section="queue"
+              data-title="Ticket Queue" data-subtitle="Tickets logged by employees. Open one to review, escalate or resolve it.">
+        <i data-icon="inbox"></i><span>Ticket Queue</span>
+        <span class="nav-badge" id="queueBadge">0</span>
+      </button>
+      <button class="nav-link" data-role="it" data-section="dashboard"
+              data-title="Dashboard" data-subtitle="Live performance of the IT service desk">
+        <i data-icon="dashboard"></i><span>Dashboard</span>
+      </button>
+      <button class="nav-link" data-role="it" data-section="teams"
+              data-title="Teams & People" data-subtitle="Who works in each IT team and how busy they are">
+        <i data-icon="users"></i><span>Teams &amp; People</span>
+      </button>
+
+      <!-- Employee menu -->
+      <p class="nav-label" data-role="employee">Employee Portal</p>
+      <button class="nav-link" data-role="employee" data-section="requests"
+              data-title="My Requests" data-subtitle="Log an IT problem and follow its progress">
+        <i data-icon="file"></i><span>My Requests</span>
+      </button>
+
+      <!-- Everyone -->
+      <p class="nav-label">Self-Service</p>
+      <button class="nav-link" data-section="knowledge"
+              data-title="Knowledge Base" data-subtitle="Quick fixes you can try before logging a ticket">
+        <i data-icon="book"></i><span>Knowledge Base</span>
+      </button>
+    </nav>
+
+    <div class="side-footer">
+      <span class="live-dot"></span>
+      <div>
+        <strong>AI triage online</strong>
+        <small>v2.0 · Demo environment</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN AREA ================= -->
+  <div class="main">
+
+    <header class="topbar">
+      <div class="page-heading">
+        <h2 id="pageTitle">My Requests</h2>
+        <p id="pageSubtitle">Log an IT problem and follow its progress</p>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Only shown for IT staff: who is using the system -->
+        <label class="signed-in" id="signedInBox">
+          <span class="avatar avatar-sm" id="meAvatar">LM</span>
+          <span class="signed-in-text">
+            <small id="meTeam">Signed in as</small>
+            <select id="currentUser"></select>
+          </span>
+        </label>
+
+        <div class="role-switch">
+          <button class="role-btn active" data-role="employee"><i data-icon="user" data-size="16"></i><span>Employee</span></button>
+          <button class="role-btn" data-role="it"><i data-icon="wrench" data-size="16"></i><span>IT Staff</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ========== TICKET QUEUE (IT staff) ========== -->
+      <section class="section" id="queue">
+        <div class="subtabs">
+          <button class="subtab active" data-filter="All">All <span class="count" data-count="All">0</span></button>
+          <button class="subtab" data-filter="Mine">Assigned to me <span class="count" data-count="Mine">0</span></button>
+          <button class="subtab" data-filter="MyTeam">My team <span class="count" data-count="MyTeam">0</span></button>
+          <button class="subtab" data-filter="Open">Open <span class="count" data-count="Open">0</span></button>
+          <button class="subtab" data-filter="In progress">In progress <span class="count" data-count="In progress">0</span></button>
+          <button class="subtab" data-filter="Resolved">Resolved <span class="count" data-count="Resolved">0</span></button>
+          <button class="subtab" data-filter="Breached">SLA breached <span class="count" data-count="Breached">0</span></button>
+        </div>
+
+        <div class="card card-flush">
+          <div class="toolbar">
+            <div class="search">
+              <i data-icon="search" data-size="16"></i>
+              <input id="searchBox" type="search" placeholder="Search by ticket number, subject or requester">
+            </div>
+            <select id="teamFilter" class="select">
+              <option value="All">All teams</option>
+            </select>
+          </div>
+
+          <div class="table-head">
+            <span>Ticket</span>
+            <span>Subject</span>
+            <span>Priority</span>
+            <span>Assigned to</span>
+            <span>SLA</span>
+            <span>Status</span>
+          </div>
+          <div id="queueList" class="ticket-table"></div>
+
+          <div id="queueEmpty" class="empty-state">
+            <div class="empty-icon"><i data-icon="inbox" data-size="28"></i></div>
+            <h4>No tickets here</h4>
+            <p>When employees log tickets they appear in this queue. For a presentation, load demo tickets.</p>
+            <button class="btn btn-secondary" data-demo><i data-icon="database" data-size="16"></i> Load demo tickets</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== DASHBOARD (IT staff) ========== -->
+      <section class="section" id="dashboard">
+        <div class="subtabs">
+          <button class="subtab active" data-panel="dash-overview">Overview</button>
+          <button class="subtab" data-panel="dash-teams">By team</button>
+          <button class="subtab" data-panel="dash-categories">By category</button>
+        </div>
+
+        <div class="panel active" id="dash-overview">
+          <div class="hero">
+            <div>
+              <span class="hero-kicker"><i data-icon="sparkles" data-size="14"></i> AI-assisted service desk</span>
+              <h3>Good day. Here is how IT is doing today.</h3>
+              <p>Every ticket is classified by AI, routed to the right team and tracked against its SLA.</p>
+            </div>
+            <div class="hero-side">
+              <span class="pill"><i data-icon="calendar" data-size="14"></i> <span id="todayDate">Today</span></span>
+              <button class="btn btn-light" data-demo><i data-icon="database" data-size="16"></i> Load demo tickets</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-icon"><i data-icon="inbox"></i></div><div><span class="kpi-label">Total tickets</span><strong id="statTotal">0</strong></div></div>
+            <div class="kpi"><div class="kpi-icon tone-blue"><i data-icon="clock"></i></div><div><span class="kpi-label">Open</span><strong id="statOpen">0</strong></div></div>
+            <div class="kpi"><div class="kpi-icon tone-amber"><i data-icon="wrench"></i></div><div><span class="kpi-label">In progress</span><strong id="statProgress">0</strong></div></div>
+            <div class="kpi"><div class="kpi-icon tone-green"><i data-icon="checkCircle"></i></div><div><span class="kpi-label">Resolved</span><strong id="statResolved">0</strong></div></div>
+            <div class="kpi"><div class="kpi-icon tone-red"><i data-icon="alert"></i></div><div><span class="kpi-label">SLA breached</span><strong id="statBreached">0</strong></div></div>
+            <div class="kpi"><div class="kpi-icon tone-violet"><i data-icon="zap"></i></div><div><span class="kpi-label">High priority open</span><strong id="statHigh">0</strong></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Needs attention</h3>
+                <p class="muted">The 5 most urgent unresolved tickets. Click one to open it.</p>
+              </div>
+            </div>
+            <div id="urgentList" class="mini-list"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="dash-teams">
+          <div id="teamStats" class="team-grid"></div>
+        </div>
+
+        <div class="panel" id="dash-categories">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Tickets by category</h3>
+                <p class="muted">How the AI classified every ticket</p>
+              </div>
+            </div>
+            <div id="categoryStats" class="cat-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== TEAMS & PEOPLE (IT staff) ========== -->
+      <section class="section" id="teams">
+        <div class="subtabs" id="teamTabs"></div>
+        <div id="teamsContent"></div>
+      </section>
+
+      <!-- ========== MY REQUESTS (employee) ========== -->
+      <section class="section active" id="requests">
+        <div class="subtabs">
+          <button class="subtab active" data-panel="req-new">Log a ticket</button>
+          <button class="subtab" data-panel="req-mine">My tickets</button>
+          <button class="subtab" data-panel="req-how">How it works</button>
+        </div>
+
+        <div class="panel active" id="req-new">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Log a new ticket</h3>
+                  <p class="muted">Describe the problem in your own words.</p>
+                </div>
+              </div>
+              <form id="ticketForm">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="name">Your name</label>
+                    <input id="name" type="text" placeholder="e.g. Thabo Mokoena" required>
+                  </div>
+                  <div class="field">
+                    <label for="department">Department</label>
+                    <select id="department">
+                      <option>Finance</option>
+                      <option>Human Resources</option>
+                      <option>Operations</option>
+                      <option>Sales</option>
+                      <option>Marketing</option>
+                      <option>Legal</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="title">What is the problem?</label>
+                  <input id="title" type="text" placeholder="e.g. My laptop doesn't have sound" required>
+                </div>
+
+                <div class="field">
+                  <label for="details">More details (optional)</label>
+                  <textarea id="details" rows="4" placeholder="When did it start? What have you already tried?"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i data-icon="send" data-size="16"></i> Submit ticket</button>
+              </form>
+            </div>
+
+            <div class="card ai-card">
+              <div class="card-head">
+                <div class="ai-title"><span class="ai-badge"><i data-icon="sparkles" data-size="16"></i></span>
+                  <div><h3>AI triage preview</h3><p class="muted">Updates as you type</p></div>
+                </div>
+              </div>
+              <div id="aiPreview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="req-mine">
+          <div id="submitNotice" class="notice" hidden></div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>My tickets</h3>
+                <p class="muted">Click a ticket to see its full progress.</p>
+              </div>
+            </div>
+            <div id="myTicketList" class="my-list"></div>
+            <div id="myEmpty" class="empty-state">
+              <div class="empty-icon"><i data-icon="file" data-size="28"></i></div>
+              <h4>No tickets yet</h4>
+              <p>Log a ticket and you will be able to follow it here.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="req-how">
+          <div class="how-grid">
+            <div class="how-step"><span class="how-num">1</span><i data-icon="file" data-size="22"></i><h4>You log the problem</h4><p>Describe it in your own words. The AI reads it and picks the category, priority and target fix time.</p></div>
+            <div class="how-step"><span class="how-num">2</span><i data-icon="headset" data-size="22"></i><h4>Service Desk receives it</h4><p>Every ticket lands at the Service Desk first. Quick issues are fixed immediately.</p></div>
+            <div class="how-step"><span class="how-num">3</span><i data-icon="forward" data-size="22"></i><h4>Escalated to specialists</h4><p>If needed it goes to IT Support, Network, Software Development or Cyber Security.</p></div>
+            <div class="how-step"><span class="how-num">4</span><i data-icon="checkCircle" data-size="22"></i><h4>You get the fix</h4><p>Follow every step under My tickets and read how IT resolved it.</p></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Target fix times (SLA)</h3><p class="muted">How fast IT commits to resolving each priority</p></div></div>
+            <div class="sla-table">
+              <div><span class="prio prio-high">High</span><span>Within 4 hours</span><span class="muted">Security issues, locked accounts, anything that stops work</span></div>
+              <div><span class="prio prio-medium">Medium</span><span>Within 8 hours</span><span class="muted">Network, email, hardware, websites</span></div>
+              <div><span class="prio prio-low">Low</span><span>Within 24 hours</span><span class="muted">Printers, software installs, general questions</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== KNOWLEDGE BASE (everyone) ========== -->
+      <section class="section" id="knowledge">
+        <div class="subtabs" id="kbTabs"></div>
+        <div class="card" id="kbContent"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= POP-UPS (filled in by app.js) ================= -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Ticket details slide in from the right -->
+<aside class="drawer" id="drawer" aria-label="Ticket details"></aside>
+
+<!-- Escalate / Resolve window in the middle -->
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<!-- Small confirmation messages -->
+<div class="toasts" id="toasts"></div>
+
+<script src="icons.js"></script>
+<script src="team.js"></script>
+<script src="smart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
