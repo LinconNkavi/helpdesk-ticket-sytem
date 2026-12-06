@@ -2,7 +2,7 @@
 
 An AI-assisted IT ticketing system, built the way a real corporate IT department works. Employees log IT problems in plain language. The system classifies each ticket, sets its priority and SLA, and suggests the right IT team. IT staff then review, escalate and resolve tickets across teams.
 
-**Live demo:** https://linconnkavi.github.io/helpdesk-ai/
+**Live demo:** https://linconnkavi.github.io/helpdesk-ticket-sytem/
 
 > **Try it in 30 seconds:** open the live demo, click **IT Staff** (top right), go to **Dashboard** and click **Load demo tickets**. Then open any ticket in the **Ticket Queue**.
 
@@ -73,7 +73,7 @@ Example: *"My laptop doesn't have sound"* → **Hardware**, **Medium** priority,
 ## Project structure
 
 ```
-helpdesk-ai/
+helpdesk-ticket-sytem/
 ├── index.html   Page structure: sidebar, sections, drawer and modal containers
 ├── style.css    Design system: colours, layout, components, responsive rules
 ├── icons.js     SVG icon set and helper functions
